@@ -1,6 +1,7 @@
 from dataclasses import FrozenInstanceError
+
 import pytest
-from hanabi_rl.engine.cards import Card, Color, COPIES_PER_RANK
+from hanabi_rl.engine.cards import COPIES_PER_RANK, Card, Color
 
 
 # test every legal color/rank combo works and keep values
