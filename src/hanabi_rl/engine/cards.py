@@ -7,6 +7,7 @@ COPIES_PER_RANK = {1: 3,
                    4: 2,
                    5: 1}
 
+RANKS = tuple(COPIES_PER_RANK)
 
 class Color(StrEnum):
     BLUE = "B"
@@ -24,7 +25,7 @@ class Card:
     def __post_init__(self) -> None:
         if not isinstance(self.color, Color):
             raise TypeError(f"color must be a Color, got {self.color!r}")
-        if self.rank not in [1,2,3,4,5]:
+        if self.rank not in RANKS:
             raise ValueError(f"rank must be between 1 to 5, inclusive, got {self.rank}")
 
     def __str__(self) -> str:

@@ -25,7 +25,7 @@ I want to do a personal passion project to study reinforcement learning based on
 (hand-build then train)
 
 ## Roadmap
-- [ ] Setup: venv or uv, pytest, ruff, CI
+- [v] Setup: venv or uv, pytest, ruff, CI
 - [ ] Engine: Full rules, tests, play in terminal
 - [ ] Baselines: Random bot + 3-4 rule bots; tournament runner; metrics
 - [ ] Supervised learning: Clone rule bots with sklearn
@@ -44,3 +44,41 @@ I want to do a personal passion project to study reinforcement learning based on
 |SHAP|Explain what models learned|
 |TensorBoard|Experiment tracking|
 |Pandas/Seaborn/Plotly|Analyze game logs|
+
+## Game State
+- Player order and turn
+- Number of hints left
+- All player hand cards
+- Discarded cards (can be derived from remaining deck and cards in players' hands)
+- Leftover deck
+- Played cards: only most recent from each color
+- Previous clues
+- Lifes
+- If no cards left to draw, each player play one more turn and then game ends. Remember who drew the last card
+- Current score
+
+## What verbs happen?
+- If token available > Give hint re color or rank > Hint cannot touch zero cards > Hint cannot be for yourself
+- Play card in hand > Correct then draw > incorrect then burn fuse > Draw card
+- If some tokens removed > Discard a card > gain hint > Draw card
+- Bot need to see whether hints available, whether they can place a card, whether they can discard, what hints known, any hints can lead to playing or discarding card
+- If a color is complete, add a token
+
+## How a game begins?
+For real game:
+- Reset token, fuse
+- Deal hands, 5 if 2-3 players, 4 if 4-5 players 
+- Pick starting player and order
+For test:
+- Reset token = 8, fuse = 3
+- Deal smaller hand
+- Test route: 2 colors, 2 players
+
+## Harder questions
+- Each player sees hands of the rest of the players, maybe add a known hands for each player?
+- Illegal move? state decides if illegal, e.g. played wrong card > burn a fuse
+
+## Game Design Considerations
+- New card added to last slot, if card played/discarded, remove in place, shift other cards forward then add new card to last slow
+- Deal cards one per round
+- If all lives lost, score = 0 to punish reckless
