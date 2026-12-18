@@ -3,7 +3,7 @@ import random
 from hanabi_rl.engine.deck import Deck
 from hanabi_rl.engine.hand import Hand
 from hanabi_rl.engine.cards import Color, RANKS
-from hanabi_rl.engine.actions import Action, Discard
+from hanabi_rl.engine.actions import Action, Discard, Play
 
 # parameters
 MAXIMUM_HINTS = 8
@@ -74,8 +74,10 @@ class GameState:
         match action:
             case Discard(slot=slot):
                 self._discard(slot)
+            case Play(slot=slot):
+                self._play(slot)
             case _:
-                raise NotImplementedError(f"{type(action).__name__} not implmented yet")
+                raise NotImplementedError(f"{type(action).__name__} is not implemented yet")
         self.action_history.append(action)
 
     def _discard(self, slot:int) -> None:
@@ -88,8 +90,33 @@ class GameState:
 
         card = hand.remove(slot)
         self.discard_pile.append(card)
-        self.hints += 1
+        if self.hints < MAXIMUM_HINTS:
+            self.hints += 1
         self._draw_into_hand(self.current_player)
+
+    def _play(self, slot:int) -> None:
+        """
+        Play card from player's hand, then draw new card into hand
+        Is card successfully placed, firework updated
+        If misplayed, lose one life and card goes to discard pile
+        """
+        hand = self.hands[self.current_player]
+
+        if slot >= len(hand):
+            raise IllegalActionError(f"slot {slot} does not exist in hand length {len(hand)}")
+        card = hand.remove(slot)
+        self._draw_into_hand(self.current_player)
+
+        if card.rank == self.fireworks[card.color] + 1:
+            self.fireworks[card.color] += 1
+            if card.rank == max(RANKS) and self.hints < MAXIMUM_HINTS:
+                self.hints += 1
+
+        else:
+            self.lives -= 1
+            self.discard_pile.append(card)
+
+
 
     def _draw_into_hand(self, player: int) -> None:
         """Player gets card on top of deck if any left"""

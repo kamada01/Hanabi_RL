@@ -1,5 +1,4 @@
 import pytest
-
 from hanabi_rl.engine.actions import Discard, Play
 from hanabi_rl.engine.cards import RANKS, Card, Color
 from hanabi_rl.engine.state import IllegalActionError
@@ -9,6 +8,7 @@ B1, B2, B3, B4, B5 = (Card(Color.BLUE, r) for r in RANKS)
 Y1 = Card(Color.YELLOW, 1)
 
 HANDS = [[R1, R2, R3, R4, R5], [B1, B2, B3, B4, B5]]
+
 
 def test_discarded_card_goes_to_discard_pile(make_state):
     state = make_state(hands=HANDS, hints=5)
@@ -43,7 +43,13 @@ def test_discard_missing_slot_is_illegal(make_state, slot):
 def test_discard_draws_replacement_at_end(make_state):
     state = make_state(hands=HANDS, deck_cards=[Y1], hints=5)
     state.apply(Discard(slot=0))
-    assert state.hands[0].cards == (R2, R3, R4, R5, Y1)   # shifted down, new card at the end
+    assert state.hands[0].cards == (
+        R2,
+        R3,
+        R4,
+        R5,
+        Y1,
+    )  # shifted down, new card at the end
     assert len(state.deck) == 0
 
 
