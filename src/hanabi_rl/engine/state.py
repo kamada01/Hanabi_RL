@@ -1,7 +1,9 @@
 import random
+
 from hanabi_rl.engine.deck import Deck
 from hanabi_rl.engine.hand import Hand
 from hanabi_rl.engine.cards import Color, RANKS
+from hanabi_rl.engine.actions import Action, Discard
 
 # parameters
 MAXIMUM_HINTS = 8
@@ -64,3 +66,32 @@ class GameState:
             return True
         return False
         # TODO when last player acts in final round
+
+    def apply(self, action: Action) -> None:
+        """One action for current player, only public way to change game state"""
+        if self.is_over:
+            raise IllegalActionError("game over")
+        match action:
+            case Discard(slot=slot):
+                self._discard(slot)
+            case _:
+                raise NotImplementedError(f"{type(action).__name__} not implmented yet")
+        self.action_history.append(action)
+
+    def _discard(self, slot:int) -> None:
+        """Discard card from player's hand, gain hint, draw replacement"""
+        if self.hints >= MAXIMUM_HINTS:
+            raise IllegalActionError("cannot discard w max number of hints")
+        hand = self.hands[self.current_player]
+        if slot >= len(hand):
+            raise IllegalActionError(f"slot {slot} does not exist in hand length {len(hand)}")
+
+        card = hand.remove(slot)
+        self.discard_pile.append(card)
+        self.hints += 1
+        self._draw_into_hand(self.current_player)
+
+    def _draw_into_hand(self, player: int) -> None:
+        """Player gets card on top of deck if any left"""
+        if self.deck:
+            self.hands[player].add(self.deck.draw())
