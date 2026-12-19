@@ -54,6 +54,7 @@ class Hand:
         for i, slot in enumerate(self._slots):
             if slot.card.rank == rank:
                 contains_rank.append(i)
+
         return contains_rank
 
     def update_rank_clue(self, rank: int) -> list[int]:

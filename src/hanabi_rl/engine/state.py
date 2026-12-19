@@ -3,7 +3,7 @@ import random
 from hanabi_rl.engine.deck import Deck
 from hanabi_rl.engine.hand import Hand
 from hanabi_rl.engine.cards import Color, RANKS
-from hanabi_rl.engine.actions import Action, Discard, Play
+from hanabi_rl.engine.actions import Action, Discard, Play, Clue
 
 # parameters
 MAXIMUM_HINTS = 8
@@ -76,8 +76,10 @@ class GameState:
                 self._discard(slot)
             case Play(slot=slot):
                 self._play(slot)
+            case Clue(target=target, color=color, rank=rank):
+                self._clue(target, color, rank)
             case _:
-                raise NotImplementedError(f"{type(action).__name__} is not implemented yet")
+                raise NotImplementedError(f"{type(action).__name__} not implemented yet")
         self.action_history.append(action)
 
     def _discard(self, slot:int) -> None:
@@ -116,7 +118,29 @@ class GameState:
             self.lives -= 1
             self.discard_pile.append(card)
 
+    def _clue(self, target: int, color: Color|None, rank: int|None) -> None:
+        """
+        Update card knowledge (color OR rank) for targeted player given clue 
+        """
+        if self.hints <= 0:
+            raise IllegalActionError(f"no hints, {self.hints} left")
+        if target >= self.num_players or target < 0:
+            raise IllegalActionError(f"Chose {target}, player does not exist")
+        if target == self.current_player:
+            raise IllegalActionError(f"Cannot give clue to yourself (player {target})")
+        
+        hand = self.hands[target]
+        if color is not None:
+            if not hand.slots_with_color(color):
+                raise IllegalActionError(f"Hint must touch at least one card, hand has no color {color}s")
+            hand.update_color_clue(color)
 
+        elif rank is not None:
+            if not hand.slots_with_rank(rank):
+                raise IllegalActionError(f"Hint must touch at least one card, hand has no rank {rank}s")
+            hand.update_rank_clue(rank)
+
+        self.hints -= 1
 
     def _draw_into_hand(self, player: int) -> None:
         """Player gets card on top of deck if any left"""

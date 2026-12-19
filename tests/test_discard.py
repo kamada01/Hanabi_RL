@@ -1,5 +1,5 @@
 import pytest
-from hanabi_rl.engine.actions import Discard, Play
+from hanabi_rl.engine.actions import Discard
 from hanabi_rl.engine.cards import RANKS, Card, Color
 from hanabi_rl.engine.state import IllegalActionError
 
@@ -77,9 +77,3 @@ def test_no_action_allowed_when_game_is_over(make_state):
     state = make_state(hands=HANDS, hints=5, lives=0)
     with pytest.raises(IllegalActionError, match="over"):
         state.apply(Discard(slot=0))
-
-
-def test_unimplemented_action_raises(make_state):
-    state = make_state(hands=HANDS, hints=5)
-    with pytest.raises(NotImplementedError):
-        state.apply(Play(slot=0))

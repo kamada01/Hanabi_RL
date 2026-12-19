@@ -24,4 +24,12 @@ class Clue:
     color: Color | None = None
     rank: int | None = None
 
+    def __post_init__(self) -> None:
+        if self.color is not None and self.rank is not None:
+            raise ValueError("Clue must be either color or rank, got both")
+        if self.color is None and self.rank is None:
+            raise ValueError("Clue must be either color or rank, got none")
+        if self.target < 0:
+            raise ValueError(f"Player {self.target} does not exist")
+
 type Action = Play | Discard | Clue
